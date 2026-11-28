@@ -1,0 +1,12 @@
+.venv/
+.metalens_build/
+.ipynb_checkpoints/
+__pycache__/
+NHANES/
+/Mini_Clg.ipynb
+/Mini 1st Rev.pptx
+/NAFLD_Final_Project_Dataset.csv
+/NAFLD_Model_Dataset_25Cols.csv
+/NAFLD_Model_Dataset.csv
+/NAFLD_Final_24Features.csv
+/NHANES_NAFLD.csv
