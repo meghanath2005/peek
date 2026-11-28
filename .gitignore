@@ -9,3 +9,7 @@ NHANES/
 /NAFLD_Model_Dataset.csv
 /NAFLD_Final_24Features.csv
 /NHANES_NAFLD.csv
+
+research_outputs/
+clinician_review/responses/
+clinician_review/review_packet.csv

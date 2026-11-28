@@ -21,7 +21,7 @@ def is_xpt(path):
         return stream.read(len(XPT_HEADER)) == XPT_HEADER
 
 
-def download(filename, directory):
+def download(filename, directory, base_url=BASE_URL):
     target = directory / filename
     if target.exists():
         if not is_xpt(target):
@@ -31,7 +31,7 @@ def download(filename, directory):
 
     temporary = None
     try:
-        with urlopen(f"{BASE_URL}/{filename}", timeout=60) as response:
+        with urlopen(f"{base_url}/{filename}", timeout=60) as response:
             with NamedTemporaryFile(dir=directory, delete=False) as stream:
                 temporary = Path(stream.name)
                 shutil.copyfileobj(response, stream)
@@ -54,6 +54,10 @@ def main():
     args.destination.mkdir(parents=True, exist_ok=True)
     for filename in FILENAMES:
         download(filename, args.destination)
+    later = args.destination / "2021-2023"
+    later.mkdir(exist_ok=True)
+    for stem in ("DEMO", "BMX", "GLU", "GHB", "TRIGLY", "HDL", "CBC", "BIOPRO", "LUX", "DIQ"):
+        download(f"{stem}_L.xpt", later, BASE_URL.replace("/2017/", "/2021/"))
 
 
 if __name__ == "__main__":

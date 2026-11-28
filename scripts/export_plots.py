@@ -18,6 +18,8 @@ REPORTS = (
             "def net_benefit(": "model-evaluation.png",
             "def explain_decision(": "individual-explanations.png",
             "top_shap.plot.barh(": "shap-feature-importance.png",
+            "Calibration across survey cycles": "temporal-calibration.png",
+            "Lowering the threshold from 0.50": "threshold-tradeoffs.png",
         },
     ),
     (

@@ -9,7 +9,7 @@ Read the notebooks in this order. Each runs independently and includes its saved
 | Order | Notebook | Workflow | Outputs |
 | --- | --- | --- | --- |
 | 01 | [Baseline](01_Baseline.ipynb) | Merge NHANES data → build the adult cohort → train three classifiers → evaluate on held-out adults | Model performance table and Random Forest feature-importance plot |
-| 02 | [MetaLens experiments](02_MetaLens_Experiments.ipynb) | Refine the cohort → tune and calibrate five models → compare with clinical scores → explain individual predictions | Cohort audit, model comparison, paired confidence intervals, sensitivity analysis, and example Action Card tables |
+| 02 | [MetaLens experiments](02_MetaLens_Experiments.ipynb) | Refine the cohort → compare models → explain decisions → validate on later adults → audit misses → prepare clinician review | Model comparison, Action Cards, calibration plot, threshold trade-offs, review packet |
 
 ### Follow the main experiment
 
@@ -17,10 +17,13 @@ Read the notebooks in this order. Each runs independently and includes its saved
 2. **Compare predictions.** Select models on 2,700 training records and evaluate on 675 held-out adults. Training cross-validation selected CatBoost. Its test ROC-AUC was 0.820, compared with 0.798 for the Fatty Liver Index. [Comparison with 95% intervals](docs/plots/model-comparison.png) · [Evaluation curves](docs/plots/model-evaluation.png)
 3. **Explain each outcome.** Start with the confusion matrix, then read one true negative, false negative, true positive, and false positive. Each example shows the measured CAP, predicted probability, and measurements that pushed the score up or down. [Confusion matrix](docs/plots/confusion-matrix.png) · [Individual explanations](docs/plots/individual-explanations.png)
 4. **Test counterfactuals.** DiCE varies BMI and waist circumference and recalculates the derived biomarkers. In 31 of 32 sampled high-score cases, a simulated change crossed the model threshold and passed the experimental rubric. The Action Cards show examples.
+5. **Validate on a later cohort.** Apply the frozen model to the August 2021–August 2023 NHANES cycle. Compare predicted and observed positive fractions across the probability range. The later sample includes adults with complete exams and available predictors, with broader eligibility for alcohol use and hepatitis. All results are unweighted. [Calibration by cycle](docs/plots/temporal-calibration.png)
+6. **Audit missed positives.** Explain all 72 missed positives in the original holdout. Waist circumference was the strongest downward contribution in 53. Compare the positives recovered and false alarms added at thresholds of 0.40 and 0.30 in both cohorts. [Threshold trade-offs](docs/plots/threshold-tradeoffs.png)
+7. **Review the explanations.** The notebook creates a blinded 36-card packet for clinicians to rate explanation clarity and scenario realism. Human ratings are pending. [Reviewer instructions](clinician_review/README.md)
 
 ## Run locally
 
-**Example from a quick run.** One held-out adult had a measured CAP of 268 dB/m, above the study cutoff of 248. CatBoost gave a 25.5% probability, below the 50% decision threshold. The SHAP explanation starts at 59.1%. Waist circumference contributed −14.4 percentage points and triglycerides −14.1. Across all inputs the total change was −33.6 points, explaining this false negative.
+**Example from the saved run.** One held-out adult had a measured CAP of 293 dB/m, above the study cutoff of 248. CatBoost assigned a 27.5% probability, producing a false negative at the 50% threshold. Waist circumference lowered the score by 18.1 percentage points and triglycerides by 9.8. All inputs together lowered the score by 31.6 points from its 59.1% training reference.
 
 From the project root, use a Python 3.12 virtual environment and run:
 
@@ -32,3 +35,13 @@ python scripts/fetch_nhanes.py
 Open either notebook in Jupyter or VS Code, select the project kernel, and choose **Run All**. The main experiment runs on CPU and supports a shorter run with `METALENS_MODE=quick`. To extract the saved notebook figures as PNGs, run `python scripts/export_plots.py`.
 
 [Public CDC NHANES source files](https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Cycle=2017-2020)
+
+### Open the Action Cards dashboard
+
+After running notebook 02 in full mode, start the dashboard from the project root.
+
+```sh
+python -m uvicorn dashboard:app --host 127.0.0.1 --port 8786
+```
+
+Open [MetaLens Action Cards](http://127.0.0.1:8786). Select a case to see its probability, the 50% decision threshold and the five measurements with the largest contributions. Edit measurements to recalculate the research score. DiCE scenarios describe simulated changes to a saved case.
