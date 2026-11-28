@@ -7,15 +7,17 @@ MetaLens is a research notebook that compares models for predicting CAP-based he
 | Item | Notebook | HTML |
 | --- | --- | --- |
 | Full CPU experiment | [MetaLens experiments](MetaLens_Experiments.ipynb) | [Saved report](docs/index.html) |
-| Original Colab baseline | [Baseline notebook](notebooks/Mini_Clg.ipynb) | [Saved baseline report](docs/baseline.html) |
+| Three-model baseline | [Baseline notebook](notebooks/Mini_Clg.ipynb) | [Saved baseline report](docs/baseline.html) |
 
-The notebooks contain saved outputs. Download and open the HTML files in a browser to view the exported reports. The baseline is an archive of the Colab workflow with upload and download widgets and individual data previews removed from the saved outputs. Use the main notebook for a fresh run.
+The notebooks contain saved outputs. Download and open the HTML files in a browser to view the exported reports. The baseline rebuilds the original cohort and compares three classifiers. The main experiment adds cohort exclusions, calibrated predictions, clinical benchmarks, and explanations. Both notebooks run from fresh kernels.
 
 ## Results
 
 The primary cohort contains 3,375 adults, including 675 held out for testing. CatBoost was selected by training cross-validation and achieved 0.820 ROC-AUC on the test set. Random Forest achieved the highest observed test ROC-AUC at 0.822. DiCE found a threshold-crossing example that passed the experimental rubric for 31 of 32 sampled cases. The counterfactuals simulate model behavior.
 
 ### Plots
+
+[Cohort selection](docs/plots/cohort-selection.png) · [Model comparison with confidence intervals](docs/plots/model-comparison.png) · [Confusion matrix](docs/plots/confusion-matrix.png)
 
 ![ROC, precision–recall, calibration, and exploratory decision curves](docs/plots/model-evaluation.png)
 
