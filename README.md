@@ -36,12 +36,16 @@ Open either notebook in Jupyter or VS Code, select the project kernel, and choos
 
 [Public CDC NHANES source files](https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Cycle=2017-2020)
 
-### Open the Action Cards dashboard
+### Run the clinician workspace
 
-After running notebook 02 in full mode, start the dashboard from the project root.
+After running notebook 02 in full mode, start the FastAPI application from the project root.
 
 ```sh
-python -m uvicorn dashboard:app --host 127.0.0.1 --port 8786
+python -m uvicorn dashboard:app --host 127.0.0.1 --port 8787
 ```
 
-Open [MetaLens Action Cards](http://127.0.0.1:8786). Select a case to see its probability, the 50% decision threshold and the five measurements with the largest contributions. Edit measurements to recalculate the research score. DiCE scenarios describe simulated changes to a saved case.
+Open the [local workspace](http://127.0.0.1:8787/). **New assessment** starts with 18 empty fields. Enter demographics, body measurements and labs, or import one row in NHANES format. Calculate the score to display the calibrated probability, signed SHAP contributions, Fatty Liver Index and Hepatic Steatosis Index. The app uses the calibrated tree exported by notebook 02. Research results describe the model's CAP-defined outcome.
+
+Use the simulation panel to change BMI and waist circumference or search for a threshold crossing. The live search evaluates a bounded grid of values. The case library also includes the original DiCE simulations where available. Print an Action Card from a scored assessment. Fresh entries stay in the current page and are processed by the local server.
+
+**Account and dataset administration.** To enable sign-in, run `python accounts.py create-admin YOUR_USERNAME` and choose a password at the local prompt. Open **Account & admin** to manage users and versioned research CSVs. Activating a dataset marks the selected version in the registry. Model training and export run in the notebook.

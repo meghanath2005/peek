@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New assessment · MetaLens</title><link rel="stylesheet" href="/ui/studio.css"><link rel="stylesheet" href="/ui/editor.css"><script defer src="/ui/editor.js"></script><script defer src="/ui/studio.js"></script></head>
+<body><aside><a class="brand" href="/"><i class="mark"></i>MetaLens</a><div class="sectionlabel">Workspace</div><nav>
+<button data-view="overview" class="active"><i data-icon="grid"></i>New assessment</button>
+<button data-view="library"><i data-icon="layers"></i>Case library</button>
+</nav>
+<div class="asidefoot"><a href="/admin"><i data-icon="users"></i> Account &amp; admin</a><small>MetaLens Research</small></div></aside>
+<main><header><span>Workspace <b>/</b> <strong id="crumb">New assessment</strong></span><span class="env"><i></i> Research mode</span></header>
+<div id="notice" role="status"></div>
+<section id="overview" class="view"><div class="heading"><div><div class="eyebrow"><em></em> CLINICIAN WORKSPACE</div><h1>New assessment</h1><p>Enter demographics and lab measurements to calculate a research score.</p></div></div>
+<div class="assessment-grid"><article class="panel intake"><div class="kicker">PATIENT INPUTS</div><h2>Measurement entry</h2><div id="intake"></div></article><div id="live-output"><div id="report">
+<div class="columns"><article class="risk"><canvas id="waves" aria-hidden="true"></canvas><div class="riskhead"><span class="kicker">MODEL OUTPUT</span><span class="model">CatBoost</span></div><h2>Calibrated risk</h2><div class="ring" id="ring"><div><strong id="percent">—</strong><small>probability</small></div></div><div class="riskfoot"><span id="decision">Awaiting inputs</span><small>Decision threshold <b>50%</b></small></div></article>
+<article class="panel attribution"><div class="kicker">EXPLAINABILITY</div><h2>What drove this score?</h2><p>Top five SHAP contributions in percentage points.</p><div id="bars"></div><p id="baseline"></p><div class="legend"><span><i></i>Lowers score</span><span><i></i>Raises score</span></div></article></div>
+<div class="columns lower"><article class="panel"><div class="kicker">COMPARISON</div><h2>Clinical indices</h2><div id="bench"></div></article><article class="panel scenario"><div class="kicker">COUNTERFACTUALS</div><h2>Explore a scenario</h2><p id="scenarioText"></p><button class="solid" id="simulate">Simulate changes <span>→</span></button></article></div>
+<button class="outline" id="print"><i data-icon="print"></i>Print action card</button></div></div></div>
+<p class="footnote">Outcome defined as CAP ≥248 dB/m · For research use</p></section>
+<section id="case" class="view" hidden><div class="eyebrow"><em></em> HELD-OUT STUDY SAMPLE</div><h1 id="case-title">Research case</h1><div id="saved-output"></div></section>
+<section id="library" class="view" hidden><div class="eyebrow"><em></em> STUDY RECORDS</div><h1>Case library</h1><p>Open an Action Card from the held-out study sample.</p><label>Filter cases <select id="filter"><option>All decisions</option><option>Positive</option><option>Negative</option></select></label><div id="records"></div></section>
+</main><dialog id="editor"></dialog></body></html>
