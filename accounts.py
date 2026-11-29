@@ -82,12 +82,20 @@ def token_hash(request):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def local_request(request):
+    loopback = {"127.0.0.1", "::1"}
+    return (request.client is not None and request.client.host in loopback
+            and request.url.hostname in loopback | {"localhost"})
+
+
 def current(request):
     with database() as db:
         entry = db.execute("""SELECT u.id,u.username,u.role FROM users u JOIN sessions s
                             ON s.user_id=u.id WHERE s.token=? AND s.expires>?""",
                            (token_hash(request), time.time())).fetchone()
-    return dict(entry) if entry else None
+    if entry and (entry["role"] != "super_admin" or local_request(request)):
+        return dict(entry)
+    return None
 
 
 def require_user(request: Request):
@@ -98,7 +106,7 @@ def require_user(request: Request):
 
 
 def admin(user=Depends(require_user)):
-    if user["role"] != "admin":
+    if user["role"] not in {"admin", "super_admin"}:
         raise HTTPException(403, "Administrator access is required.")
     return user
 
@@ -108,19 +116,41 @@ def admin_page():
     return FileResponse(ROOT / "web" / "admin.html")
 
 
+@router.get("/super-admin", include_in_schema=False)
+def super_admin_page(request: Request):
+    if not local_request(request):
+        raise HTTPException(404)
+    return FileResponse(ROOT / "web" / "admin.html")
+
+
 @router.get("/api/session")
 def session(request: Request):
     with database() as db:
         initialized = bool(db.execute("SELECT 1 FROM users LIMIT 1").fetchone())
-    return {"user": current(request), "initialized": initialized}
+        super_initialized = local_request(request) and bool(db.execute(
+            "SELECT 1 FROM users WHERE role='super_admin' LIMIT 1"
+        ).fetchone())
+    return {"user": current(request), "initialized": initialized, "super_initialized": super_initialized}
 
 
 @router.post("/api/session")
 def signin(login: Login, request: Request, response: Response):
+    return start_session(login, request, response)
+
+
+@router.post("/api/super-admin/session")
+def super_signin(login: Login, request: Request, response: Response):
+    if not local_request(request):
+        raise HTTPException(404)
+    return start_session(login, request, response, super_only=True)
+
+
+def start_session(login, request, response, super_only=False):
     with database() as db:
         row = db.execute("SELECT * FROM users WHERE username=?", (login.username,)).fetchone()
         stored = row["password"] if row else ("0" * 32 + ":" + "0" * 128)
-        if not hmac.compare_digest(stored, encode(login.password, stored.split(":")[0])) or not row:
+        valid_password = hmac.compare_digest(stored, encode(login.password, stored.split(":")[0]))
+        if not valid_password or not row or (row["role"] == "super_admin") != super_only:
             raise HTTPException(401, "Username or password is incorrect.")
         token = secrets.token_urlsafe(32)
         db.execute("DELETE FROM sessions WHERE expires<=? OR token=?", (time.time(), token_hash(request)))
@@ -142,7 +172,10 @@ def signout(request: Request, response: Response):
 @router.get("/api/admin/users")
 def users(actor=Depends(admin)):
     with database() as db:
-        return [dict(u) for u in db.execute("SELECT id,username,role FROM users ORDER BY username")]
+        return [dict(u) for u in db.execute(
+            "SELECT id,username,role FROM users WHERE role != 'super_admin' OR id = ? ORDER BY username",
+            (actor["id"],),
+        )]
 
 
 @router.post("/api/admin/users", status_code=201)
@@ -157,7 +190,7 @@ def modify(uid: int, changes: UserChange, actor=Depends(admin)):
     if uid == actor["id"] and changes.role != "admin":
         raise HTTPException(409, "Keep your own administrator role.")
     with database() as db:
-        if not db.execute("UPDATE users SET role=? WHERE id=?", (changes.role, uid)).rowcount:
+        if not db.execute("UPDATE users SET role=? WHERE id=? AND role!='super_admin'", (changes.role, uid)).rowcount:
             raise HTTPException(404, "User does not exist.")
         if changes.password:
             db.execute("UPDATE users SET password=? WHERE id=?", (encode(changes.password), uid))
@@ -170,7 +203,7 @@ def remove(uid: int, actor=Depends(admin)):
     if uid == actor["id"]:
         raise HTTPException(409, "Your signed-in account must stay active.")
     with database() as db:
-        if not db.execute("DELETE FROM users WHERE id=?", (uid,)).rowcount:
+        if not db.execute("DELETE FROM users WHERE id=? AND role!='super_admin'", (uid,)).rowcount:
             raise HTTPException(404, "User does not exist.")
     return {"deleted": uid}
 
@@ -237,12 +270,20 @@ if __name__ == "__main__":
     import getpass
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["create-admin"])
+    parser.add_argument("command", choices=["create-admin", "create-super-admin"])
     parser.add_argument("username")
     args = parser.parse_args()
     password = getpass.getpass("Administrator password (at least 10 characters): ")
     if password != getpass.getpass("Confirm password: "):
         parser.exit(1, "Passwords differ.\n")
+    login = Login(username=args.username, password=password)
+    if len(password) < 10:
+        parser.exit(1, "Use a password of at least 10 characters.\n")
+    role = "super_admin" if args.command == "create-super-admin" else "admin"
     with database() as db:
-        create_user(db, NewUser(username=args.username, role="admin", password=password))
-    print("Administrator created. Open /admin to sign in.")
+        try:
+            db.execute("INSERT INTO users(username,password,role) VALUES(?,?,?)",
+                       (login.username, encode(login.password), role))
+        except sqlite3.IntegrityError:
+            parser.exit(1, "Username is already in use.\n")
+    print(f"Administrator created. Open /{args.command.removeprefix('create-')} to sign in.")

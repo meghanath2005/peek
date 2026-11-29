@@ -41,7 +41,7 @@ Open either notebook in Jupyter or VS Code, select the project kernel, and choos
 After running notebook 02 in full mode, start the FastAPI application from the project root.
 
 ```sh
-python -m uvicorn dashboard:app --host 127.0.0.1 --port 8787
+python -m uvicorn dashboard:app --host 127.0.0.1 --port 8787 --no-proxy-headers
 ```
 
 Open the [local workspace](http://127.0.0.1:8787/). **New assessment** starts with 18 empty fields. Enter demographics, body measurements and labs, or import one row in NHANES format. Calculate the score to display the calibrated probability, signed SHAP contributions, Fatty Liver Index and Hepatic Steatosis Index. The app uses the calibrated tree exported by notebook 02. Research results describe the model's CAP-defined outcome.
@@ -49,3 +49,5 @@ Open the [local workspace](http://127.0.0.1:8787/). **New assessment** starts wi
 Use the simulation panel to change BMI and waist circumference or search for a threshold crossing. The live search evaluates a bounded grid of values. The case library also includes the original DiCE simulations where available. Print an Action Card from a scored assessment. Fresh entries stay in the current page and are processed by the local server.
 
 **Account and dataset administration.** To enable sign-in, run `python accounts.py create-admin YOUR_USERNAME` and choose a password at the local prompt. Open **Account & admin** to manage users and versioned research CSVs. Activating a dataset marks the selected version in the registry. Model training and export run in the notebook.
+
+**Super Admin.** Open the dedicated [local sign-in](http://127.0.0.1:8787/super-admin) to manage accounts and dataset versions. Create a Super Admin on a new installation with `python accounts.py create-super-admin YOUR_USERNAME`. The command prompts for a password. Super Admin access uses the loopback server, and account records live in the local database.
