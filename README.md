@@ -2,6 +2,14 @@
 
 Can routine metabolic measurements predict CAP-defined liver steatosis, and which measurements explain a positive or negative prediction?
 
+## Quick setup on Windows
+
+1. Download [MetaLens-Setup.zip](https://github.com/meghanath2005/peek/releases/download/v1.0.0-portable/MetaLens-Setup.zip) and extract it to a writable folder on a Windows 10 or 11 x64 PC.
+2. Double-click **Start MetaLens.cmd**. Keep the console open while using the dashboard. If the browser does not open automatically, use the dashboard URL printed in the console.
+3. For administrator access, open **Super Admin** from the sidebar. The first launch creates a local demo account with user ID `admin` and password `admin`.
+
+The bundle includes Python, dependencies, the trained model, both executed notebooks, and the public NHANES inputs. It runs offline after extraction and requires no separate Python installation or GPU. The launcher serves the research demo on that PC's loopback address.
+
 ## Notebook workflow
 
 Read the notebooks in this order. Each runs independently and includes its saved tables and figures.

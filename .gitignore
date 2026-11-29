@@ -1,5 +1,7 @@
 .venv/
 .metalens_build/
+/MetaLens-Setup/
+/MetaLens-Setup.zip
 .ipynb_checkpoints/
 __pycache__/
 NHANES/
